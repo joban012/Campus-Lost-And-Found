@@ -15,10 +15,10 @@ public class Item {
 
     }
 
-    public Item(String itemId,String itemName,String description,ItemCategory category,ItemStatus status,private Location location,private String date){
+    public Item(String itemId,String itemName,String description,ItemCategory category,ItemStatus status,Location location,String date){
         this.itemId=itemId;
         this.itemName=itemName;
-        this.descripion=description;
+        this.description=description;
         this.category=category;
         this.status=status;
         this.location=location;

@@ -10,7 +10,7 @@ public class FileHandlingPractice {
     public static void main(String[] args) {
 
         try {
-            FileWriter fw = new FileWriter("data/lost_items.txt");
+            FileWriter fw = new FileWriter("data/lost_items.txt", true);
 
             fw.write("Calculator - Block B\n");
             fw.write("Wallet - Library\n");

@@ -1,3 +1,5 @@
+package itemmodule;
+
 public enum ItemCategory {
     ELECTRONICS,
     BOOKS,

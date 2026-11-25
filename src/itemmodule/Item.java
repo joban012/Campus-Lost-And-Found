@@ -1,3 +1,5 @@
+package itemmodule;
+
 public class Item {
     private String itemId;
     private String itemName;
@@ -79,7 +81,6 @@ public class Item {
         this.date = date;
     }
 
-    // toString() Method
     @Override
     public String toString() {
         return "Item Information:\n" +

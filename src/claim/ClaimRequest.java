@@ -1,6 +1,7 @@
 package claim;
-// import model.User;
-// import item.Item;
+
+import model.User;
+import itemmodule.Item;
 
 public class ClaimRequest {
     private String claimId;

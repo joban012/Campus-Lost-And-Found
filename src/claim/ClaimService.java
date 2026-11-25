@@ -47,6 +47,7 @@ public class ClaimService {
         }
         claim.setStatus(ClaimStatus.APPROVED);
         claim.getItem().setStatus(ItemStatus.CLAIMED);
+        updateClaimInFile(claim);
         System.out.println("Claim approved successfully!");
     }
 
@@ -60,8 +61,24 @@ public class ClaimService {
             throw new IllegalStateException("Claim has already been processed.");
         }
         claim.setStatus(ClaimStatus.REJECTED);
+        updateClaimInFile(claim);
         System.out.println("Claim rejected successfully!");
     }
+
+    private void updateClaimInFile(ClaimRequest claim) {
+        List<String> lines = storage.readAllLines("data/claims.txt");
+        List<String> updatedLines = new ArrayList<>();
+        for (String line : lines) {
+            String[] parts = line.split("\\|", -1);
+            if (parts.length == 6 &&
+                parts[0].equalsIgnoreCase(claim.getClaimId())) {
+                    parts[5] = claim.getStatus().toString();
+                    line = String.join("|", parts);
+                }
+                updatedLines.add(line);
+            }
+            storage.overwriteFile("data/claims.txt", updatedLines);
+        }
 
     public List<ClaimRequest> viewAllClaims() {
         if (claims.isEmpty()) {

@@ -19,7 +19,7 @@ public class FileStorageManager {
             System.out.println("Data saved successfully");
 
         } catch (IOException e) {
-            System.out.println("Error writing file");
+            System.out.println("File not found or error reading file.");
         }
     }
 

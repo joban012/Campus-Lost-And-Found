@@ -4,39 +4,39 @@ public class Item {
     private String description;
     private ItemCategory category;
     private ItemStatus status;
-    
 
-
-    
     private Location location;
     private String date;
 
-    public Item(){
+    public Item() {
 
     }
 
-    public Item(String itemId,String itemName,String description,ItemCategory category,ItemStatus status,private Location location,private String date){
-        this.itemId=itemId;
-        this.itemName=itemName;
-        this.descripion=description;
-        this.category=category;
-        this.status=status;
-        this.location=location;
-        this.date=date;
+    public Item(String itemId, String itemName, String description, ItemCategory category, ItemStatus status,
+            Location location, String date) {
+        this.itemId = itemId;
+        this.itemName = itemName;
+        this.description = description;
+        this.category = category;
+        this.status = status;
+        this.location = location;
+        this.date = date;
     }
 
-    public String getItemId(){
+    public String getItemId() {
         return itemId;
     }
-    public void setItemId(String itemId){
-        this.itemId=itemId;
+
+    public void setItemId(String itemId) {
+        this.itemId = itemId;
     }
 
-    public String  getItemName(){
+    public String getItemName() {
         return itemName;
     }
-    public void setItemName(String itemName){
-        this.itemName=itemName;
+
+    public void setItemName(String itemName) {
+        this.itemName = itemName;
     }
 
     public String getDescription() {

@@ -1,10 +1,13 @@
 package claim;
 import java.util.ArrayList;
 import java.util.List;
+import itemmodule.ItemStatus;
+import utility.FileStorageManager;
 
 public class ClaimService {
 
     private List<ClaimRequest> claims = new ArrayList<>();
+    private FileStorageManager storage = new FileStorageManager();
 
     public void submitClaim(ClaimRequest claim) {
         if (claim == null) {
@@ -20,8 +23,15 @@ public class ClaimService {
             }
         }
         claims.add(claim);
-        System.out.println("Claim submitted successfully!");
-    }
+        String data = claim.getClaimId() + "|" +
+              claim.getClaimant().getUserId() + "|" +
+              claim.getItem().getItemId() + "|" +
+              claim.getItem().getItemName() + "|" +
+              claim.getDescription() + "|" +
+              claim.getStatus();
+              storage.writeFile("data/claims.txt", data);
+              System.out.println("Claim submitted successfully!");
+            }
 
     public void approveClaim(String claimId) {
         ClaimRequest claim = searchClaimById(claimId);
@@ -32,7 +42,11 @@ public class ClaimService {
         if (claim.getStatus() != ClaimStatus.PENDING) {
             throw new IllegalStateException("Claim has already been processed.");
         }
+        if (claim.getItem().getStatus() == ItemStatus.CLAIMED) {
+            throw new IllegalStateException("This item has already been claimed.");
+        }
         claim.setStatus(ClaimStatus.APPROVED);
+        claim.getItem().setStatus(ItemStatus.CLAIMED);
         System.out.println("Claim approved successfully!");
     }
 

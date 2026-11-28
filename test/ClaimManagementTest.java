@@ -16,8 +16,7 @@ public class ClaimManagementTest {
                 "U101",
                 "Rahul",
                 "rahul@gmail.com",
-                "9876543210"
-        );
+                "9876543210");
 
         // Create two items
         Item item1 = new Item(
@@ -27,8 +26,7 @@ public class ClaimManagementTest {
                 ItemCategory.ELECTRONICS,
                 ItemStatus.FOUND,
                 null,
-                "25-11-2026"
-        );
+                "25-11-2026");
 
         Item item2 = new Item(
                 "I102",
@@ -37,19 +35,16 @@ public class ClaimManagementTest {
                 ItemCategory.BOOKS,
                 ItemStatus.FOUND,
                 null,
-                "25-11-2026"
-        );
+                "25-11-2026");
 
         // Create two claims
         ClaimRequest claim1 = new ClaimRequest(
                 "C101", student, item1,
-                "The laptop belongs to me."
-        );
+                "The laptop belongs to me.");
 
         ClaimRequest claim2 = new ClaimRequest(
                 "C102", student, item2,
-                "This is my notebook."
-        );
+                "This is my notebook.");
 
         // TEST 1: Submit claims
         System.out.println("\n--- TEST 1: SUBMIT CLAIMS ---");
@@ -79,11 +74,11 @@ public class ClaimManagementTest {
         System.out.println("\n--- TEST 4: APPROVE CLAIM ---");
 
         service.approveClaim("C101");
-        
+
         System.out.println("Updated Status: "
                 + service.searchClaimById("C101").getStatus());
 
-        System.out.println("Updated Item Status: "+ item1.getStatus());
+        System.out.println("Updated Item Status: " + item1.getStatus());
 
         // TEST 5: Reject claim
         System.out.println("\n--- TEST 5: REJECT CLAIM ---");
@@ -99,8 +94,7 @@ public class ClaimManagementTest {
         try {
             ClaimRequest duplicate = new ClaimRequest(
                     "C101", student, item1,
-                    "Duplicate claim."
-            );
+                    "Duplicate claim.");
 
             service.submitClaim(duplicate);
 
@@ -122,11 +116,10 @@ public class ClaimManagementTest {
         System.out.println("\n--- TEST 8: MULTIPLE CLAIMS FOR SAME ITEM ---");
         try {
             ClaimRequest secondClaim = new ClaimRequest(
-                "C103",
-                student,
-                item1,
-                "I also claim this laptop."
-            );
+                    "C103",
+                    student,
+                    item1,
+                    "I also claim this laptop.");
             service.submitClaim(secondClaim);
             service.approveClaim("C103");
         } catch (IllegalStateException e) {

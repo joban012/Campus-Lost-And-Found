@@ -1,6 +1,10 @@
-package claim;
+package service;
+
 import java.util.ArrayList;
 import java.util.List;
+
+import claim.ClaimRequest;
+import claim.ClaimStatus;
 import itemmodule.ItemStatus;
 import utility.FileStorageManager;
 
@@ -24,14 +28,14 @@ public class ClaimService {
         }
         claims.add(claim);
         String data = claim.getClaimId() + "|" +
-              claim.getClaimant().getUserId() + "|" +
-              claim.getItem().getItemId() + "|" +
-              claim.getItem().getItemName() + "|" +
-              claim.getDescription() + "|" +
-              claim.getStatus();
-              storage.writeFile("data/claims.txt", data);
-              System.out.println("Claim submitted successfully!");
-            }
+                claim.getClaimant().getUserId() + "|" +
+                claim.getItem().getItemId() + "|" +
+                claim.getItem().getItemName() + "|" +
+                claim.getDescription() + "|" +
+                claim.getStatus();
+        storage.writeFile("data/claims.txt", data);
+        System.out.println("Claim submitted successfully!");
+    }
 
     public void approveClaim(String claimId) {
         ClaimRequest claim = searchClaimById(claimId);
@@ -71,14 +75,14 @@ public class ClaimService {
         for (String line : lines) {
             String[] parts = line.split("\\|", -1);
             if (parts.length == 6 &&
-                parts[0].equalsIgnoreCase(claim.getClaimId())) {
-                    parts[5] = claim.getStatus().toString();
-                    line = String.join("|", parts);
-                }
-                updatedLines.add(line);
+                    parts[0].equalsIgnoreCase(claim.getClaimId())) {
+                parts[5] = claim.getStatus().toString();
+                line = String.join("|", parts);
             }
-            storage.overwriteFile("data/claims.txt", updatedLines);
+            updatedLines.add(line);
         }
+        storage.overwriteFile("data/claims.txt", updatedLines);
+    }
 
     public List<ClaimRequest> viewAllClaims() {
         if (claims.isEmpty()) {

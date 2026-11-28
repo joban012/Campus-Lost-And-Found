@@ -1,23 +1,21 @@
-import service.UserService;
-import service.ItemService;
-import claim.ClaimService;
+import utility.DatabaseConnection;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        UserService userService = new UserService();
-        ItemService itemService = new ItemService();
-        ClaimService claimService = new ClaimService();
+        try {
+            Connection connection = DatabaseConnection.getConnection();
 
-        System.out.println("================================");
-        System.out.println("    CAMPUS LOST AND FOUND");
-        System.out.println("================================");
+            System.out.println("Database connected successfully!");
 
-        System.out.println("User Management: Ready");
-        System.out.println("Item Management: Ready");
-        System.out.println("Claim Management: Ready");
+            connection.close();
 
-        System.out.println("\nApplication started successfully!");
+        } catch (SQLException e) {
+            System.out.println("Database connection failed!");
+            e.printStackTrace();
+        }
     }
 }

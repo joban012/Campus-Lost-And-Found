@@ -1,50 +1,70 @@
 package service;
 
 import model.User;
+import utility.DatabaseConnection;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 public class UserService {
 
-    private ArrayList<User> users;
+    public void registerUser(User user) {
+        String sql = "INSERT INTO users (user_id, name, email, phone_number, role) VALUES (?, ?, ?, ?, ?)";
 
-    public UserService() {
-        users = new ArrayList<>();
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, user.getUserId());
+            ps.setString(2, user.getName());
+            ps.setString(3, user.getEmail());
+            ps.setString(4, user.getPhoneNumber());
+
+            String role = user.getClass().getSimpleName();
+            ps.setString(5, role);
+
+            ps.executeUpdate();
+
+            System.out.println("User registered successfully!");
+
+        } catch (SQLException e) {
+            System.out.println("Error registering user: " + e.getMessage());
+        }
     }
 
-    public boolean registerUser(User user) {
-
-        if (user == null) {
-            return false;
-        }
-
-        if (searchUserById(user.getUserId()) != null) {
-            System.out.println("User already exists!");
-            return false;
-        }
-
-        users.add(user);
-
-        System.out.println("User registered successfully!");
-        return true;
-    }
-
-    // Search user by ID
     public User searchUserById(String userId) {
+        String sql = "SELECT * FROM users WHERE user_id = ?";
 
-        for (User user : users) {
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
-            if (user.getUserId().equals(userId)) {
-                return user;
+            ps.setString(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new User(
+                            rs.getString("user_id"),
+                            rs.getString("name"),
+                            rs.getString("email"),
+                            rs.getString("phone_number"));
+                }
             }
+
+        } catch (SQLException e) {
+            System.out.println("Error searching user: " + e.getMessage());
         }
 
         return null;
     }
 
     public void displayUsers() {
+        List<User> users = getAllUsers();
 
         if (users.isEmpty()) {
-            System.out.println("No users registered.");
+            System.out.println("No users found.");
             return;
         }
 
@@ -53,46 +73,74 @@ public class UserService {
         }
     }
 
-    public boolean updateUser(User updatedUser) {
+    public void updateUser(User user) {
+        String sql = "UPDATE users SET name = ?, email = ?, phone_number = ? WHERE user_id = ?";
 
-        if (updatedUser == null) {
-            return false;
-        }
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
-        for (int i = 0; i < users.size(); i++) {
+            ps.setString(1, user.getName());
+            ps.setString(2, user.getEmail());
+            ps.setString(3, user.getPhoneNumber());
+            ps.setString(4, user.getUserId());
 
-            if (users.get(i).getUserId()
-                    .equals(updatedUser.getUserId())) {
+            int rows = ps.executeUpdate();
 
-                users.set(i, updatedUser);
-
+            if (rows > 0) {
                 System.out.println("User updated successfully!");
-                return true;
+            } else {
+                System.out.println("User not found.");
             }
-        }
 
-        System.out.println("User not found!");
-        return false;
+        } catch (SQLException e) {
+            System.out.println("Error updating user: " + e.getMessage());
+        }
     }
 
-    public boolean removeUser(String userId) {
+    public void removeUser(String userId) {
+        String sql = "DELETE FROM users WHERE user_id = ?";
 
-        User user = searchUserById(userId);
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
-        if (user != null) {
+            ps.setString(1, userId);
 
-            users.remove(user);
+            int rows = ps.executeUpdate();
 
-            System.out.println("User removed successfully!");
-            return true;
+            if (rows > 0) {
+                System.out.println("User removed successfully!");
+            } else {
+                System.out.println("User not found.");
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error removing user: " + e.getMessage());
         }
-
-        System.out.println("User not found!");
-        return false;
     }
 
-    public ArrayList<User> getAllUsers() {
+    public List<User> getAllUsers() {
+        List<User> users = new ArrayList<>();
 
-        return new ArrayList<>(users);
+        String sql = "SELECT * FROM users";
+
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                User user = new User(
+                        rs.getString("user_id"),
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        rs.getString("phone_number"));
+
+                users.add(user);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error retrieving users: " + e.getMessage());
+        }
+
+        return users;
     }
 }

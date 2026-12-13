@@ -5,11 +5,26 @@ public class Student extends User {
     private String course;
     private int year;
 
+    public Student() {
+        super();
+    }
+
     public Student(String userId, String name, String email,
             String phoneNumber, String studentId,
             String course, int year) {
 
         super(userId, name, email, phoneNumber);
+
+        this.studentId = studentId;
+        this.course = course;
+        this.year = year;
+    }
+
+    public Student(String userId, String name, String email,
+            String phoneNumber, String password, String studentId,
+            String course, int year) {
+
+        super(userId, name, email, phoneNumber, password);
 
         this.studentId = studentId;
         this.course = course;
@@ -43,7 +58,8 @@ public class Student extends User {
     @Override
     public String toString() {
         return super.toString() +
-                "Student ID: " + studentId +
+                "\nRole: Student" +
+                "\nStudent ID: " + studentId +
                 "\nCourse: " + course +
                 "\nYear: " + year;
     }

@@ -4,11 +4,25 @@ public class Admin extends User {
     private String adminId;
     private String designation;
 
+    public Admin() {
+        super();
+    }
+
     public Admin(String userId, String name, String email,
             String phoneNumber, String adminId,
             String designation) {
 
         super(userId, name, email, phoneNumber);
+
+        this.adminId = adminId;
+        this.designation = designation;
+    }
+
+    public Admin(String userId, String name, String email,
+            String phoneNumber, String password, String adminId,
+            String designation) {
+
+        super(userId, name, email, phoneNumber, password);
 
         this.adminId = adminId;
         this.designation = designation;
@@ -33,7 +47,8 @@ public class Admin extends User {
     @Override
     public String toString() {
         return super.toString() +
-                "Admin ID: " + adminId +
+                "\nRole: Admin" +
+                "\nAdmin ID: " + adminId +
                 "\nDesignation: " + designation;
     }
 }

@@ -1,106 +1,121 @@
 package service;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import claim.ClaimRequest;
 import claim.ClaimStatus;
+import itemmodule.Item;
 import itemmodule.ItemStatus;
-import utility.FileStorageManager;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ClaimService {
 
     private List<ClaimRequest> claims = new ArrayList<>();
-    private FileStorageManager storage = new FileStorageManager();
 
+    // Submit a new claim
     public void submitClaim(ClaimRequest claim) {
+
         if (claim == null) {
             throw new IllegalArgumentException("Claim cannot be null.");
         }
-        if (claim.getClaimId() == null || claim.getClaimId().trim().isEmpty()) {
+
+        if (claim.getClaimId() == null ||
+                claim.getClaimId().trim().isEmpty()) {
             throw new IllegalArgumentException("Claim ID cannot be empty.");
         }
 
-        for (ClaimRequest existingClaim : claims) {
-            if (existingClaim.getClaimId().equals(claim.getClaimId())) {
+        if (claim.getClaimant() == null) {
+            throw new IllegalArgumentException("Claimant cannot be null.");
+        }
+
+        if (claim.getItem() == null) {
+            throw new IllegalArgumentException("Item cannot be null.");
+        }
+
+        if (claim.getDescription() == null ||
+                claim.getDescription().trim().isEmpty()) {
+            throw new IllegalArgumentException("Claim description cannot be empty.");
+        }
+
+        // Check duplicate claim ID
+        for (ClaimRequest existing : claims) {
+            if (existing.getClaimId().equals(claim.getClaimId())) {
                 throw new IllegalArgumentException("Claim ID already exists.");
             }
         }
+
         claims.add(claim);
-        String data = claim.getClaimId() + "|" +
-                claim.getClaimant().getUserId() + "|" +
-                claim.getItem().getItemId() + "|" +
-                claim.getItem().getItemName() + "|" +
-                claim.getDescription() + "|" +
-                claim.getStatus();
-        storage.writeFile("data/claims.txt", data);
-        System.out.println("Claim submitted successfully!");
+
+        System.out.println("Claim submitted successfully.");
     }
 
+    // Approve a claim
     public void approveClaim(String claimId) {
-        ClaimRequest claim = searchClaimById(claimId);
-        if (claim == null) {
-            throw new IllegalArgumentException("Claim not found.");
-        }
 
-        if (claim.getStatus() != ClaimStatus.PENDING) {
-            throw new IllegalStateException("Claim has already been processed.");
-        }
-        if (claim.getItem().getStatus() == ItemStatus.CLAIMED) {
-            throw new IllegalStateException("This item has already been claimed.");
-        }
-        claim.setStatus(ClaimStatus.APPROVED);
-        claim.getItem().setStatus(ItemStatus.CLAIMED);
-        updateClaimInFile(claim);
-        System.out.println("Claim approved successfully!");
-    }
+        for (ClaimRequest claim : claims) {
 
-    public void rejectClaim(String claimId) {
-        ClaimRequest claim = searchClaimById(claimId);
-        if (claim == null) {
-            throw new IllegalArgumentException("Claim not found.");
-        }
+            if (claim.getClaimId().equals(claimId)) {
 
-        if (claim.getStatus() != ClaimStatus.PENDING) {
-            throw new IllegalStateException("Claim has already been processed.");
-        }
-        claim.setStatus(ClaimStatus.REJECTED);
-        updateClaimInFile(claim);
-        System.out.println("Claim rejected successfully!");
-    }
+                if (claim.getStatus() != ClaimStatus.PENDING) {
+                    throw new IllegalStateException(
+                            "Only pending claims can be approved.");
+                }
 
-    private void updateClaimInFile(ClaimRequest claim) {
-        List<String> lines = storage.readAllLines("data/claims.txt");
-        List<String> updatedLines = new ArrayList<>();
-        for (String line : lines) {
-            String[] parts = line.split("\\|", -1);
-            if (parts.length == 6 &&
-                    parts[0].equalsIgnoreCase(claim.getClaimId())) {
-                parts[5] = claim.getStatus().toString();
-                line = String.join("|", parts);
+                Item item = claim.getItem();
+
+                if (item.getStatus() == ItemStatus.CLAIMED) {
+                    throw new IllegalStateException(
+                            "This item has already been claimed.");
+                }
+
+                claim.setStatus(ClaimStatus.APPROVED);
+                item.setStatus(ItemStatus.CLAIMED);
+
+                System.out.println("Claim approved successfully.");
+                return;
             }
-            updatedLines.add(line);
         }
-        storage.overwriteFile("data/claims.txt", updatedLines);
+
+        throw new IllegalArgumentException("Claim not found.");
     }
 
-    public List<ClaimRequest> viewAllClaims() {
-        if (claims.isEmpty()) {
-            System.out.println("No claims available.");
+    // Reject a claim
+    public void rejectClaim(String claimId) {
+
+        for (ClaimRequest claim : claims) {
+
+            if (claim.getClaimId().equals(claimId)) {
+
+                if (claim.getStatus() != ClaimStatus.PENDING) {
+                    throw new IllegalStateException(
+                            "Only pending claims can be rejected.");
+                }
+
+                claim.setStatus(ClaimStatus.REJECTED);
+
+                System.out.println("Claim rejected successfully.");
+                return;
+            }
         }
+
+        throw new IllegalArgumentException("Claim not found.");
+    }
+
+    // View all claims
+    public List<ClaimRequest> viewAllClaims() {
         return new ArrayList<>(claims);
     }
 
+    // Search claim by ID
     public ClaimRequest searchClaimById(String claimId) {
-        if (claimId == null || claimId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Claim ID cannot be empty.");
-        }
 
         for (ClaimRequest claim : claims) {
-            if (claim.getClaimId().equalsIgnoreCase(claimId)) {
+
+            if (claim.getClaimId().equals(claimId)) {
                 return claim;
             }
         }
+
         return null;
     }
 }

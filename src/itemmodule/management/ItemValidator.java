@@ -18,12 +18,20 @@ public class ItemValidator {
             throw new IllegalArgumentException("Item name is required.");
         }
 
+        if (item.getDescription() == null || item.getDescription().trim().isEmpty()) {
+            throw new IllegalArgumentException("Item description is required.");
+        }
+
         if (item.getCategory() == null) {
             throw new IllegalArgumentException("Item category is required.");
         }
 
         if (item.getStatus() == null) {
             throw new IllegalArgumentException("Item status is required.");
+        }
+
+        if (item.getDate() == null || item.getDate().trim().isEmpty()) {
+            throw new IllegalArgumentException("Item date is required.");
         }
     }
 
@@ -33,7 +41,7 @@ public class ItemValidator {
         }
 
         for (Item item : items) {
-            if (item.getItemId().equalsIgnoreCase(itemId)) {
+            if (item.getItemId() != null && item.getItemId().equalsIgnoreCase(itemId.trim())) {
                 return true;
             }
         }

@@ -250,7 +250,7 @@ public class ItemService {
             }
 
         } catch (SQLException e) {
-            System.out.println("Error retrieving items: " + e.getMessage());
+            throw new RuntimeException("Database error while retrieving items: " + e.getMessage(), e);
         }
 
         return items;

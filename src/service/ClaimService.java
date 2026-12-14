@@ -245,7 +245,7 @@ public class ClaimService {
             }
 
         } catch (SQLException e) {
-            System.out.println("Error retrieving claims: " + e.getMessage());
+            throw new RuntimeException("Database error while retrieving claims: " + e.getMessage(), e);
         }
 
         if (claims.isEmpty()) {

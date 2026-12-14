@@ -46,7 +46,8 @@ public class AdminMenu {
 
             int choice = input.readIntInRange("Enter your choice (1-10): ", 1, 10);
 
-            switch (choice) {
+            try {
+                switch (choice) {
                 case 1:
                     System.out.println("\n--- ALL REGISTERED USERS ---");
                     userService.displayUsers();
@@ -81,6 +82,13 @@ public class AdminMenu {
                     System.out.println("Logging out...");
                     loggedIn = false;
                     break;
+                }
+            } catch (Exception e) {
+                System.out.println("ADMIN OPTION FAILED: " + e.getMessage());
+                e.printStackTrace(System.out);
+            }
+            if (loggedIn) {
+                System.out.println("\nOption finished. Returning to Admin Menu...");
             }
         }
     }

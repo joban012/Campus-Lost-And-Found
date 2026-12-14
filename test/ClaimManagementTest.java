@@ -4,6 +4,7 @@ import model.User;
 import itemmodule.Item;
 import itemmodule.ItemCategory;
 import itemmodule.ItemStatus;
+import service.ClaimService;
 
 public class ClaimManagementTest {
 

@@ -3,26 +3,43 @@ package utility;
 import java.util.Scanner;
 
 public class InputHelper {
+    private final Scanner scanner = new Scanner(System.in);
 
-    private static Scanner scanner = new Scanner(System.in);
-
-    public static String getString(String message) {
+    public String getString(String message) {
         System.out.print(message);
-        return scanner.nextLine();
+        return scanner.nextLine().trim();
     }
 
-    public static int getInt(String message) {
-        System.out.print(message);
-
-        while (!scanner.hasNextInt()) {
-            System.out.println("Please enter a valid number.");
-            scanner.next();
+    public int getInt(String message) {
+        while (true) {
             System.out.print(message);
+            String value = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(value);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid whole number.");
+            }
         }
+    }
 
-        int number = scanner.nextInt();
-        scanner.nextLine();
+    public int readIntInRange(String message, int min, int max) {
+        while (true) {
+            int value = getInt(message);
+            if (value >= min && value <= max) return value;
+            System.out.println("Please enter a number between " + min + " and " + max + ".");
+        }
+    }
 
-        return number;
+    public String readNonEmptyString(String message) {
+        while (true) {
+            String value = getString(message);
+            if (!value.isEmpty()) return value;
+            System.out.println("This field cannot be empty.");
+        }
+    }
+
+    public String readOptionalString(String message) {
+        System.out.print(message);
+        return scanner.nextLine().trim();
     }
 }

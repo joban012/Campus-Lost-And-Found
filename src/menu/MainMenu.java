@@ -1,144 +1,116 @@
 package menu;
 
-import model.User;
-import service.UserService;
-import service.ItemService;
+import model.Admin;
+import model.Student;
+import service.AuthenticationService;
 import service.ClaimService;
-
-import java.util.Scanner;
-import java.util.List;
+import service.ItemService;
+import service.UserService;
+import utility.InputHelper;
 
 public class MainMenu {
 
-    private Scanner scanner = new Scanner(System.in);
+    private final InputHelper input;
+    private final UserService userService;
+    private final AuthenticationService authService;
+    private final ItemService itemService;
+    private final ClaimService claimService;
 
-    private UserService userService = new UserService();
-    private ItemService itemService = new ItemService();
+    public MainMenu(InputHelper input, UserService userService, AuthenticationService authService,
+                    ItemService itemService, ClaimService claimService) {
+        this.input = input;
+        this.userService = userService;
+        this.authService = authService;
+        this.itemService = itemService;
+        this.claimService = claimService;
+    }
 
-    // One shared ClaimService for both menus
-    private ClaimService claimService = new ClaimService();
+    public void start() {
+        boolean running = true;
+        while (running) {
+            System.out.println("\n==========================================");
+            System.out.println("       CAMPUS LOST AND FOUND SYSTEM       ");
+            System.out.println("==========================================");
+            System.out.println("1. Student Login");
+            System.out.println("2. Student Registration");
+            System.out.println("3. Admin Login");
+            System.out.println("4. Exit");
 
-    public void displayMenu() {
-
-        int choice;
-
-        do {
-            System.out.println("\n===== CAMPUS LOST AND FOUND =====");
-            System.out.println("1. Register User");
-            System.out.println("2. Student Menu");
-            System.out.println("3. Admin Menu");
-            System.out.println("4. View All Users");
-            System.out.println("5. View All Items");
-            System.out.println("6. Search Item");
-            System.out.println("7. Exit");
-
-            System.out.print("Enter choice: ");
-            choice = scanner.nextInt();
-            scanner.nextLine();
+            int choice = input.readIntInRange("Enter your choice (1-4): ", 1, 4);
 
             switch (choice) {
-
                 case 1:
-                    registerUser();
+                    handleStudentLogin();
                     break;
-
                 case 2:
-                    studentMenu();
+                    handleStudentRegistration();
                     break;
-
                 case 3:
-                    adminMenu();
+                    handleAdminLogin();
                     break;
-
                 case 4:
-                    userService.displayUsers();
+                    System.out.println("Thank you for using Campus Lost and Found System. Goodbye!");
+                    running = false;
                     break;
-
-                case 5:
-                    itemService.displayItems();
-                    break;
-
-                case 6:
-                    searchItem();
-                    break;
-
-                case 7:
-                    System.out.println("Thank you for using Campus Lost and Found!");
-                    break;
-
-                default:
-                    System.out.println("Invalid choice.");
             }
-
-        } while (choice != 7);
+        }
     }
 
-    private void registerUser() {
+    private void handleStudentLogin() {
+        System.out.println("\n--- STUDENT LOGIN ---");
+        String identifier = input.readNonEmptyString("Enter User ID or Email: ");
+        String password = input.readNonEmptyString("Enter Password: ");
 
-        System.out.print("Enter User ID: ");
-        String id = scanner.nextLine();
-
-        System.out.print("Enter Name: ");
-        String name = scanner.nextLine();
-
-        System.out.print("Enter Email: ");
-        String email = scanner.nextLine();
-
-        System.out.print("Enter Phone Number: ");
-        String phone = scanner.nextLine();
-
-        User user = new User(id, name, email, phone);
-
-        userService.registerUser(user);
-
-        System.out.println("User registered successfully!");
-    }
-
-    private void studentMenu() {
-
-        System.out.print("Enter Student User ID: ");
-        String id = scanner.nextLine();
-
-        User student = userService.searchUserById(id);
-
+        Student student = authService.loginStudent(identifier, password);
         if (student == null) {
-            System.out.println("User not found. Please register first.");
+            System.out.println("Invalid student credentials. Please try again.");
             return;
         }
 
-        StudentMenu menu = new StudentMenu(student, claimService);
-        menu.displayMenu();
+        System.out.println("Welcome, " + student.getName() + "!");
+        StudentMenu studentMenu = new StudentMenu(input, student, userService, itemService, claimService);
+        studentMenu.show();
     }
 
-    private void adminMenu() {
+    private void handleStudentRegistration() {
+        System.out.println("\n--- STUDENT REGISTRATION ---");
+        try {
+            String suggestedId = userService.generateStudentUserId();
+            String enteredUserId = input.readOptionalString(
+                    "Enter User ID (press Enter for auto-generated " + suggestedId + "): ");
+            String userId = enteredUserId.isEmpty() ? suggestedId : enteredUserId;
 
-        System.out.print("Enter Admin User ID: ");
-        String id = scanner.nextLine();
+            String name = input.readNonEmptyString("Enter Full Name: ");
+            String email = input.readNonEmptyString("Enter Email: ");
+            String phone = input.readNonEmptyString("Enter Phone Number (10 digits): ");
+            String password = input.readNonEmptyString("Create Password (min 4 characters): ");
+            String studentId = input.readNonEmptyString("Enter Student ID (Roll/Reg No): ");
+            String course = input.readNonEmptyString("Enter Course (e.g., B.Tech CSE): ");
+            int year = input.readIntInRange("Enter Year of Study (1-10): ", 1, 10);
 
-        User admin = userService.searchUserById(id);
+            Student student = new Student(userId, name, email, phone, password, studentId, course, year);
+            authService.registerStudent(student);
+            System.out.println("Registration complete! Your User ID is: " + student.getUserId());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Registration failed: " + e.getMessage());
+        } catch (RuntimeException e) {
+            System.out.println("Error during registration: " + e.getMessage());
+        }
+    }
 
+    private void handleAdminLogin() {
+        System.out.println("\n--- ADMIN LOGIN ---");
+        String identifier = input.readNonEmptyString("Enter Admin User ID or Email: ");
+        String password = input.readNonEmptyString("Enter Password: ");
+
+        Admin admin = authService.loginAdmin(identifier, password);
         if (admin == null) {
-            System.out.println("Admin not found.");
+            System.out.println("Invalid admin credentials. Please try again.");
             return;
         }
 
-        AdminMenu menu = new AdminMenu(admin, claimService);
-        menu.displayMenu();
-    }
-
-    private void searchItem() {
-
-        System.out.print("Enter item name: ");
-        String name = scanner.nextLine();
-
-        List<itemmodule.Item> items = itemService.searchItemByName(name);
-
-        if (items.isEmpty()) {
-            System.out.println("No items found.");
-        } else {
-            for (itemmodule.Item item : items) {
-                System.out.println(item);
-            }
-        }
+        System.out.println("Welcome, Admin " + admin.getName() + "!");
+        AdminMenu adminMenu = new AdminMenu(input, admin, userService, itemService, claimService);
+        adminMenu.show();
     }
 }

@@ -1,12 +1,9 @@
+
 package itemmodule;
 
 public class Location {
     private String place;
     private String landmark;
-
-    public Location() {
-
-    }
 
     public Location(String place, String landmark) {
         this.place = place;
@@ -31,7 +28,6 @@ public class Location {
 
     @Override
     public String toString() {
-        return "Place: " + place +
-                "\nLandmark: " + landmark;
+        return "Place: " + place + "\nLandmark: " + landmark;
     }
 }

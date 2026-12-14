@@ -1,139 +1,130 @@
 package menu;
 
-import model.User;
-import service.UserService;
-import service.ItemService;
-import service.ClaimService;
 import claim.ClaimRequest;
+import itemmodule.ItemStatus;
+import model.Admin;
+import service.ClaimService;
+import service.ItemService;
+import service.UserService;
+import utility.InputHelper;
 
-import java.util.Scanner;
 import java.util.List;
 
 public class AdminMenu {
 
-    private Scanner scanner = new Scanner(System.in);
+    private final InputHelper input;
+    private final Admin loggedInAdmin;
+    private final UserService userService;
+    private final ItemService itemService;
+    private final ClaimService claimService;
 
-    private User admin;
-    private UserService userService = new UserService();
-    private ItemService itemService = new ItemService();
-    private ItemMenuHelper itemMenuHelper = new ItemMenuHelper();
-    private ClaimService claimService;
-
-    public AdminMenu(User admin, ClaimService claimService) {
-        this.admin = admin;
+    public AdminMenu(InputHelper input, Admin loggedInAdmin,
+                     UserService userService, ItemService itemService, ClaimService claimService) {
+        this.input = input;
+        this.loggedInAdmin = loggedInAdmin;
+        this.userService = userService;
+        this.itemService = itemService;
         this.claimService = claimService;
     }
 
-    public void displayMenu() {
-
-        int choice;
-
-        do {
-            System.out.println("\n===== ADMIN MENU =====");
+    public void show() {
+        boolean loggedIn = true;
+        while (loggedIn) {
+            System.out.println("\n==========================================");
+            System.out.println("         ADMIN MENU (" + loggedInAdmin.getName() + ")");
+            System.out.println("==========================================");
             System.out.println("1. View All Users");
-            System.out.println("2. View All Items");
-            System.out.println("3. Search Item");
-            System.out.println("4. View All Claims");
-            System.out.println("5. Approve Claim");
-            System.out.println("6. Reject Claim");
-            System.out.println("7. Remove User");
-            System.out.println("8. Logout");
+            System.out.println("2. View All Lost Items");
+            System.out.println("3. View All Found Items");
+            System.out.println("4. Search Items");
+            System.out.println("5. View All Claims");
+            System.out.println("6. Approve a Claim");
+            System.out.println("7. Reject a Claim");
+            System.out.println("8. Update Item Status");
+            System.out.println("9. Generate Item Report");
+            System.out.println("10. Logout");
 
-            System.out.print("Enter choice: ");
-            choice = scanner.nextInt();
-            scanner.nextLine();
+            int choice = input.readIntInRange("Enter your choice (1-10): ", 1, 10);
 
             switch (choice) {
-
                 case 1:
+                    System.out.println("\n--- ALL REGISTERED USERS ---");
                     userService.displayUsers();
                     break;
-
                 case 2:
-                    itemService.displayItems();
+                    System.out.println("\n--- ALL LOST ITEMS ---");
+                    itemService.displayLostItems();
                     break;
-
                 case 3:
-                    itemMenuHelper.searchItemByName();
+                    System.out.println("\n--- ALL FOUND ITEMS ---");
+                    itemService.displayFoundItems();
                     break;
-
                 case 4:
+                    ItemMenuHelper.handleSearchMenu(input, itemService);
+                    break;
+                case 5:
                     viewAllClaims();
                     break;
-
-                case 5:
+                case 6:
                     approveClaim();
                     break;
-
-                case 6:
+                case 7:
                     rejectClaim();
                     break;
-
-                case 7:
-                    removeUser();
-                    break;
-
                 case 8:
-                    System.out.println("Admin logged out.");
+                    updateItemStatus();
                     break;
-
-                default:
-                    System.out.println("Invalid choice.");
+                case 9:
+                    itemService.generateItemReport();
+                    break;
+                case 10:
+                    System.out.println("Logging out...");
+                    loggedIn = false;
+                    break;
             }
-
-        } while (choice != 8);
+        }
     }
 
     private void viewAllClaims() {
-
+        System.out.println("\n--- ALL CLAIMS ---");
         List<ClaimRequest> claims = claimService.viewAllClaims();
-
-        if (claims.isEmpty()) {
-            System.out.println("No claims available.");
-        } else {
-            for (ClaimRequest claim : claims) {
-                System.out.println(claim);
-            }
+        for (ClaimRequest claim : claims) {
+            System.out.println(claim);
         }
     }
 
     private void approveClaim() {
-
-        System.out.print("Enter Claim ID: ");
-        String claimId = scanner.nextLine();
-
+        System.out.println("\n--- APPROVE A CLAIM ---");
+        String claimId = input.readNonEmptyString("Enter Claim ID to approve: ");
         try {
             claimService.approveClaim(claimId);
-            System.out.println("Claim approved successfully!");
-
-        } catch (Exception e) {
-            System.out.println("Unable to approve claim.");
-            e.printStackTrace();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Cannot approve claim: " + e.getMessage());
+        } catch (RuntimeException e) {
+            System.out.println("Error approving claim: " + e.getMessage());
         }
     }
 
     private void rejectClaim() {
-
-        System.out.print("Enter Claim ID: ");
-        String claimId = scanner.nextLine();
-
+        System.out.println("\n--- REJECT A CLAIM ---");
+        String claimId = input.readNonEmptyString("Enter Claim ID to reject: ");
         try {
             claimService.rejectClaim(claimId);
-            System.out.println("Claim rejected successfully!");
-
-        } catch (Exception e) {
-            System.out.println("Unable to reject claim.");
-            e.printStackTrace();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Cannot reject claim: " + e.getMessage());
+        } catch (RuntimeException e) {
+            System.out.println("Error rejecting claim: " + e.getMessage());
         }
     }
 
-    private void removeUser() {
-
-        System.out.print("Enter User ID to remove: ");
-        String userId = scanner.nextLine();
-
-        userService.removeUser(userId);
-
-        System.out.println("User removal request completed.");
+    private void updateItemStatus() {
+        System.out.println("\n--- UPDATE ITEM STATUS ---");
+        String itemId = input.readNonEmptyString("Enter Item ID: ");
+        if (itemService.searchItemById(itemId) == null) {
+            System.out.println("Item not found with ID: " + itemId);
+            return;
+        }
+        ItemStatus newStatus = ItemMenuHelper.readStatus(input);
+        itemService.updateItemStatus(itemId, newStatus);
     }
 }

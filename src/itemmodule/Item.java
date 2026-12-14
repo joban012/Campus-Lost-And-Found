@@ -6,12 +6,11 @@ public class Item {
     private String description;
     private ItemCategory category;
     private ItemStatus status;
-
     private Location location;
     private String date;
+    private String reportedBy;
 
     public Item() {
-
     }
 
     public Item(String itemId, String itemName, String description, ItemCategory category, ItemStatus status,
@@ -23,6 +22,12 @@ public class Item {
         this.status = status;
         this.location = location;
         this.date = date;
+    }
+
+    public Item(String itemId, String itemName, String description, ItemCategory category, ItemStatus status,
+            Location location, String date, String reportedBy) {
+        this(itemId, itemName, description, category, status, location, date);
+        this.reportedBy = reportedBy;
     }
 
     public String getItemId() {
@@ -81,16 +86,25 @@ public class Item {
         this.date = date;
     }
 
+    public String getReportedBy() {
+        return reportedBy;
+    }
+
+    public void setReportedBy(String reportedBy) {
+        this.reportedBy = reportedBy;
+    }
+
     @Override
     public String toString() {
+        String locationStr = (location != null) ? location.toString() : "Place: N/A\nLandmark: N/A";
         return "Item Information:\n" +
                 "Item ID: " + itemId + "\n" +
                 "Item Name: " + itemName + "\n" +
                 "Description: " + description + "\n" +
                 "Category: " + category + "\n" +
                 "Status: " + status + "\n" +
-                "Location:\n" + location + "\n" +
-                "Date: " + date;
+                "Location:\n" + locationStr + "\n" +
+                "Date: " + date +
+                (reportedBy != null ? "\nReported By: " + reportedBy : "");
     }
-
 }

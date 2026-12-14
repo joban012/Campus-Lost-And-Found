@@ -18,9 +18,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Manages claim submissions, lookups, approvals, and rejections in MySQL.
- */
+
 public class ClaimService {
 
     private static final String BASE_CLAIM_SELECT =
@@ -124,9 +122,7 @@ public class ClaimService {
         }
     }
 
-    /**
-     * Approves a pending claim and updates the item's status to CLAIMED inside a single transaction.
-     */
+  
     public void approveClaim(String claimId) {
         if (claimId == null || claimId.trim().isEmpty()) {
             throw new IllegalArgumentException("Claim ID cannot be empty.");
